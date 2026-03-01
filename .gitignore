@@ -1,0 +1,7 @@
+﻿node_modules/
+.env
+data/sessions/
+data/memory/
+data/tasks/
+data/logs/
+coverage/

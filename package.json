@@ -1,0 +1,23 @@
+﻿{
+  "name": "tinyclaw",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Resident Telegram AI bot with heartbeat and soul/persona powered by Codex.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/supervisor.js",
+    "start:bot": "node src/index.js",
+    "logs": "node src/logTail.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "https-proxy-agent": "^7.0.6",
+    "node-fetch": "^3.3.2",
+    "telegraf": "^4.16.3"
+  }
+}

@@ -1,0 +1,2 @@
+[startup] TinyClaw online with provider=codex_cli model=default
+[heartbeat] uptime=30s messages=0 errors=0 rssMB=57.4
