@@ -1,9 +1,26 @@
 ﻿{
   "name": "tinyclaw",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "license": "MIT",
   "type": "module",
-  "description": "Resident Telegram AI bot with heartbeat and soul/persona powered by Codex.",
+  "description": "Resident Telegram AI bot with heartbeat and soul/persona powered by Codex CLI.",
+  "keywords": [
+    "telegram-bot",
+    "ai",
+    "codex",
+    "assistant",
+    "chatbot"
+  ],
+  "author": "zako",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zako/tinyClaw.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zako/tinyClaw/issues"
+  },
+  "homepage": "https://github.com/zako/tinyClaw#readme",
   "engines": {
     "node": ">=20"
   },

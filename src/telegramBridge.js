@@ -419,8 +419,11 @@ export class TelegramBridge {
       lastCodexHeartbeatAt: 0,
       codexStatus: "running",
       codexEvent: "started",
+      codexPhase: "",
       retryReason: "",
       lastErrorMessage: "",
+      lastForcePushAt: 0,
+      lastForcePushSignature: "",
       silenceMs: 0,
       attempt: 0,
       maxAttempts: 0,
@@ -457,12 +460,53 @@ export class TelegramBridge {
       return "运行中";
     };
 
+    const describePhase = () => {
+      if (state.codexPhase === "resume") {
+        return "续接上下文";
+      }
+      if (state.codexPhase === "fresh") {
+        return "新建上下文";
+      }
+      return "初始化";
+    };
+
+    const describeProgress = () => {
+      if (state.codexStatus === "completed") {
+        return "4/4 已完成，正在回推结果";
+      }
+      if (state.codexStatus === "failed" || state.codexStatus === "timeout") {
+        return "4/4 执行失败";
+      }
+      if (state.codexStatus === "retrying") {
+        return "3/4 自动恢复并重试";
+      }
+      if (state.codexStatus === "blocked" || state.codexStatus === "possibly_blocked") {
+        return "3/4 已提交 Codex，阻塞监测中";
+      }
+      if (state.codexEvent === "started") {
+        return `2/4 已提交 Codex（${describePhase()}）`;
+      }
+      return `3/4 Codex 处理中（${describePhase()}）`;
+    };
+
     const pushHeartbeat = async ({ force = false, reason = "" } = {}) => {
       if (state.finished) {
         return;
       }
 
       const now = Date.now();
+      const forceSignature = `${state.codexStatus}|${state.codexEvent}|${state.attempt}|${state.maxAttempts}|${reason}`;
+      if (force) {
+        if (
+          forceSignature === state.lastForcePushSignature &&
+          now - state.lastForcePushAt < this.taskHeartbeatMs
+        ) {
+          return;
+        }
+        state.lastForcePushAt = now;
+        state.lastForcePushSignature = forceSignature;
+      }
+
       if (!force && now - state.lastStatusPushAt < this.taskHeartbeatMs) {
         return;
       }
@@ -470,18 +514,19 @@ export class TelegramBridge {
       state.lastStatusPushAt = now;
       const elapsed = formatDurationMs(now - startedAt);
       const sinceHeartbeat = state.lastCodexHeartbeatAt > 0
-        ? formatDurationMs(now - state.lastCodexHeartbeatAt)
-        : "尚未收到";
+        ? `${formatDurationMs(now - state.lastCodexHeartbeatAt)}前`
+        : "尚未收到 Codex 活动";
 
-      const parts = [`【任务 ${operationId}】心跳：${describeStatus()}。已运行 ${elapsed}。`];
-      parts.push(`最近 Codex 心跳：${sinceHeartbeat}。`);
+      const parts = [`【任务 ${operationId}】进度：${describeProgress()}。`];
+      parts.push(`状态：${describeStatus()}，已运行 ${elapsed}。`);
+      parts.push(`最近活动：${sinceHeartbeat}。`);
 
       if (state.attempt > 0 && state.maxAttempts > 0) {
         parts.push(`执行尝试：${state.attempt}/${state.maxAttempts}。`);
       }
 
       if (reason) {
-        parts.push(`状态说明：${reason}。`);
+        parts.push(`说明：${reason}。`);
       }
 
       try {
@@ -509,6 +554,7 @@ export class TelegramBridge {
 
     const onCodexHeartbeat = (event = {}) => {
       const prevStatus = state.codexStatus;
+      const prevEvent = state.codexEvent;
 
       if (typeof event.attempt === "number") {
         state.attempt = event.attempt;
@@ -524,6 +570,9 @@ export class TelegramBridge {
       }
       if (typeof event.errorMessage === "string" && event.errorMessage) {
         state.lastErrorMessage = event.errorMessage;
+      }
+      if (typeof event.phase === "string" && event.phase) {
+        state.codexPhase = event.phase;
       }
       if (typeof event.event === "string" && event.event) {
         state.codexEvent = event.event;
@@ -547,7 +596,8 @@ export class TelegramBridge {
       });
 
       const statusChanged = state.codexStatus !== prevStatus;
-      const eventChanged = state.codexEvent === "retry_scheduled" || state.codexEvent === "attempt_failed";
+      const criticalEvents = new Set(["retry_scheduled", "attempt_failed", "blocked_recovery", "resume_fallback"]);
+      const eventChanged = criticalEvents.has(state.codexEvent) && state.codexEvent !== prevEvent;
       if (statusChanged || eventChanged) {
         let reason = "";
         if (state.codexStatus === "possibly_blocked") {
@@ -556,6 +606,8 @@ export class TelegramBridge {
           reason = "长时间无输出，已判定阻塞并准备恢复";
         } else if (state.codexStatus === "running" && prevStatus === "possibly_blocked") {
           reason = "已恢复活动";
+        } else if (state.codexStatus === "running" && prevStatus === "retrying") {
+          reason = "重试任务已重新提交，继续执行中";
         } else if (state.codexStatus === "retrying") {
           reason = state.retryReason === "blocked"
             ? "检测到阻塞，已自动重启执行进程并重试"
@@ -579,8 +631,9 @@ export class TelegramBridge {
 
     const start = async (notice) => {
       if (notice) {
-        await this.sendText(chatId, `【任务 ${operationId}】${notice}`);
-      }
+        await this.sendText(chatId, `【任务 ${operationId}】${notice}。进度：1/4 已入队，准备提交到 Codex。`);
+      }
+
     };
 
     const finish = async (status, error = null) => {

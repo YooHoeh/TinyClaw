@@ -90,7 +90,7 @@ test("submitBackgroundTask sends ack and proactive completion", async () => {
 
   assert.ok(events.some((entry) => entry === "reply:已接收"));
   assert.ok(events.some((entry) => entry.includes("【任务")));
-  assert.ok(events.some((entry) => entry.includes("心跳")));
+  assert.ok(events.some((entry) => entry.includes("进度：")));
   assert.ok(events.some((entry) => entry.includes("任务结果")));
   assert.ok(events.some((entry) => entry.includes("已完成")));
 });

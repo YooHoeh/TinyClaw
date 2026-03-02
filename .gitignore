@@ -4,4 +4,6 @@ data/sessions/
 data/memory/
 data/tasks/
 data/logs/
+data/runtime/
 coverage/
+*.log
