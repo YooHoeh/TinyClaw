@@ -32,7 +32,7 @@ TinyClaw 是一个常驻 Telegram 机器人运行时，具备心跳监控、角�
 1. 克隆仓库：
 
 ```bash
-git clone https://github.com/zako/tinyClaw.git
+git clone https://github.com/YooHoeh/TinyClaw.git
 cd tinyClaw
 ```
 

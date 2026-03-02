@@ -32,7 +32,7 @@ English | [简体中文](README.zh-CN.md)
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/zako/tinyClaw.git
+git clone https://github.com/YooHoeh/TinyClaw.git
 cd tinyClaw
 ```
 

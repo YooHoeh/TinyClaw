@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "tinyclaw",
   "version": "0.1.0",
   "private": false,
@@ -12,15 +12,15 @@
     "assistant",
     "chatbot"
   ],
-  "author": "zako",
+  "author": "YooHoeh",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zako/tinyClaw.git"
+    "url": "git+https://github.com/YooHoeh/TinyClaw.git"
   },
   "bugs": {
-    "url": "https://github.com/zako/tinyClaw/issues"
+    "url": "https://github.com/YooHoeh/TinyClaw/issues"
   },
-  "homepage": "https://github.com/zako/tinyClaw#readme",
+  "homepage": "https://github.com/YooHoeh/TinyClaw#readme",
   "engines": {
     "node": ">=20"
   },
